@@ -1,1 +1,73 @@
-https://claude.ai/artifact/PNYm4NKUoYfWPf5UZ6PFwd#8a76466a-9e4d
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<title>Slide Master</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f3ff;--fg:#1e1b4b;--tile:#7c3aed;--tilefg:#fff;--empty:#ddd6fe;--btn:#fff;--bd:#c4b5fd}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17132b;--fg:#ede9fe;--tile:#8b5cf6;--tilefg:#fff;--empty:#2a2350;--btn:#241d45;--bd:#4c3f8f}}
+:root[data-theme="dark"]{--bg:#17132b;--fg:#ede9fe;--tile:#8b5cf6;--tilefg:#fff;--empty:#2a2350;--btn:#241d45;--bd:#4c3f8f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:20px 14px;min-height:100vh}
+h1{margin:6px 0 14px;font-size:26px}
+.bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;background:var(--btn);color:var(--fg);border:2px solid var(--bd);border-radius:12px;padding:8px 14px;cursor:pointer}
+button.on{background:var(--tile);color:var(--tilefg);border-color:var(--tile)}
+.stats{display:flex;gap:22px;margin-bottom:12px;font-weight:600}
+#board{display:grid;gap:8px;width:min(92vw,380px);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none}
+.t{display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--tile);color:var(--tilefg);font-size:clamp(22px,8vw,36px);font-weight:700;touch-action:none;cursor:grab;transition:transform .12s}
+.t.drag{transition:none;cursor:grabbing;z-index:2}
+.t.e{background:var(--empty);cursor:default}
+#msg{margin-top:16px;font-size:20px;font-weight:700;min-height:28px;text-align:center}
+</style>
+</head>
+<body>
+<h1>🧩 Slide Master</h1>
+<div class="bar">
+<button id="b3" class="on">3×3</button>
+<button id="b4">4×4</button>
+<button id="nw">🔀 New Game</button>
+</div>
+<div class="stats"><span>Chaalein: <b id="mv">0</b></span><span>Waqt: <b id="tm">0</b>s</span></div>
+<div id="board"></div>
+<div id="msg"></div>
+<script>
+var n=3,a=[],moves=0,secs=0,timer=null,won=false;
+var bd=document.getElementById('board'),mv=document.getElementById('mv'),tm=document.getElementById('tm'),msg=document.getElementById('msg');
+function solved(){for(var i=0;i<a.length-1;i++)if(a[i]!==i+1)return false;return a[a.length-1]===0}
+function nbrs(z){var r=Math.floor(z/n),c=z%n,o=[];if(r>0)o.push(z-n);if(r<n-1)o.push(z+n);if(c>0)o.push(z-1);if(c<n-1)o.push(z+1);return o}
+function render(){
+bd.style.gridTemplateColumns='repeat('+n+',1fr)';bd.innerHTML='';
+a.forEach(function(v,i){var d=document.createElement('div');d.className='t'+(v?'':' e');d.textContent=v||'';if(v)attach(d,i);bd.appendChild(d)});
+mv.textContent=moves;tm.textContent=secs}
+function attach(el,i){
+var z=a.indexOf(0);
+if(nbrs(z).indexOf(i)<0)return;
+var dx=(z%n)-(i%n),dy=Math.floor(z/n)-Math.floor(i/n);
+var sx=0,sy=0,d=0,step=0,on=false;
+el.onpointerdown=function(e){if(won)return;on=true;sx=e.clientX;sy=e.clientY;d=0;step=el.offsetWidth+8;el.classList.add('drag');el.setPointerCapture(e.pointerId)};
+el.onpointermove=function(e){if(!on)return;d=Math.max(0,Math.min(step,(e.clientX-sx)*dx+(e.clientY-sy)*dy));el.style.transform='translate('+dx*d+'px,'+dy*d+'px)'};
+el.onpointerup=el.onpointercancel=function(){
+if(!on)return;on=false;el.classList.remove('drag');
+if(d>step*0.4){commit(i,z)}else{el.style.transform=''}};
+}
+function commit(i,z){
+a[z]=a[i];a[i]=0;moves++;
+if(!timer)timer=setInterval(function(){secs++;tm.textContent=secs},1000);
+render();
+if(solved()){won=true;clearInterval(timer);timer=null;msg.textContent='🎉 Shabash! '+moves+' chaalon mein hal kar diya!'}}
+function start(){
+clearInterval(timer);timer=null;moves=0;secs=0;won=false;msg.textContent='';
+a=[];for(var i=1;i<n*n;i++)a.push(i);a.push(0);
+var z=n*n-1,prev=-1;
+for(var k=0;k<n*n*30;k++){var o=nbrs(z).filter(function(x){return x!==prev});var m=o[Math.floor(Math.random()*o.length)];a[z]=a[m];a[m]=0;prev=z;z=m}
+if(solved())start();else render()}
+function setN(v){n=v;document.getElementById('b3').className=v===3?'on':'';document.getElementById('b4').className=v===4?'on':'';start()}
+document.getElementById('b3').onclick=function(){setN(3)};
+document.getElementById('b4').onclick=function(){setN(4)};
+document.getElementById('nw').onclick=start;
+start();
+</script>
+</body>
+</html>
