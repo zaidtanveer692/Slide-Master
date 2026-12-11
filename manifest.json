@@ -1,0 +1,16 @@
+{
+  "name": "Slide Master",
+  "short_name": "Slide Master",
+  "description": "Slide Master ek number puzzle game hai. Tiles ko ungli se sarka kar 1 se order mein lagao.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#17132b",
+  "theme_color": "#7c3aed",
+  "lang": "ur",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
